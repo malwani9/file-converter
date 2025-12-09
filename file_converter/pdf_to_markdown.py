@@ -1,11 +1,11 @@
-from io import StringIO
 from pdfminer.high_level import extract_pages
 from pdfminer.layout import LTTextContainer, LTChar
 
-def pdf_to_markdown(pdf_path, heading_size=12):
-    md = ""
-
-    for page_layout in extract_pages(pdf_path):
+def pdf_to_markdown(pdf_path):
+    md_file = ""
+    
+    for i, page_layout in enumerate(extract_pages(pdf_path)):
+        md_page = ""
         for element in page_layout:
             if isinstance(element, LTTextContainer):
                 for text_line in element:
@@ -21,13 +21,21 @@ def pdf_to_markdown(pdf_path, heading_size=12):
                     if not text:
                         continue
 
-                    if avg_size > heading_size:
-                        md += "# " + text + "\n\n"
+                    if avg_size >= 18:
+                        md_page += "# " + text + "\n\n"
+                    elif avg_size < 18 and avg_size >= 16:
+                        md_page += "## " + text + "\n\n"
+                    elif avg_size < 16 and avg_size >= 14:
+                        md_page += "### " + text + "\n\n"
                     else:
-                        md += text + "\n"
+                        md_page += text + "\n" 
 
-                md + "\n\n"
+                md_page + "\n\n"
+        md_file += md_page + "\n\n" 
+    return md_file
 
-    return md
+def split_markdown(md):
+    sections = md.split("\n\n\n")
+    return sections
 
 
